@@ -89,7 +89,9 @@ def answer_question(question: str, retrieved_chunks: List[str], api_key: str) ->
         'If the context does not contain the answer, reply exactly: "I could not find this information in the uploaded document".'
     )
     response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        # Groq retired llama-3.1-8b-instant for non-enterprise accounts on Aug. 16, 2026.
+        # This is Groq's recommended replacement for that model.
+        model="openai/gpt-oss-20b",
         temperature=0.1,
         messages=[
             {"role": "system", "content": system_prompt},
@@ -161,7 +163,7 @@ if question:
                     query_vector = load_embedding_model().encode(
                         [question], convert_to_numpy=True, normalize_embeddings=True, show_progress_bar=False
                     )
-                    distances, positions = pdf_index.search(np.asarray(query_vector, dtype="float32"), min(4, len(pdf_chunks)))
+                    _, positions = pdf_index.search(np.asarray(query_vector, dtype="float32"), min(4, len(pdf_chunks)))
                     retrieved = [pdf_chunks[int(pos)] for pos in positions[0] if int(pos) >= 0]
                     answer = answer_question(question, retrieved, api_key)
                 except Exception as exc:
